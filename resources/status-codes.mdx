@@ -187,6 +187,49 @@ The Status is computed based upon the combined logic of both Description and Sta
 which settles at 100%. In most cases, payments with a status code of `ACSC` or `ACWP` will settle successfully, though in rare cases, reversals may occur.
 It is the client’s responsibility to determine how these two status codes are handled within their integration.</Note>
 
+## Other Statuses
+
+These statuses show where the customer is in the journey before they authorise the payment.
+They have no status code, because status codes are only assigned to authorised payments.
+
+| Status   | Name                                   | Description |
+| -------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| 3        | INITIAL                                | The initial API call to retrieve a UUID was successful.                |
+| 4        | OPEN                                   | The Klyme widget opened and was displayed to the user.                 |
+| 5        | AWAITING_AUTH                          | The user selected a bank and was redirected to their bank.             |
+| 6        | CLOSED                                 | The user closed the Klyme widget.                                      |
+| 7        | CANCELLED_BY_USER                      | The user cancelled the payment in their banking environment.           |
+| 8        | AWAITING_PRE_AUTHORIZATION             | A status exclusive to N26 that comes before status 5.                  |
+| 9        | BANK_ERROR_AWAITING_AUTH               | The user selected a bank but was unable to pay due to a banking error. |
+| 10       | BANK_ERROR_PROCESSING_PAYMENT          | User was redirected to the bank, authorised the payment but the bank was unable to process the payment due to an issue on their end. |
+
+## Redirect URL Parameters
+
+When the customer is redirected back to you, the following parameters may be appended to your redirect URL.
+The parameters included depend on the outcome of the transaction.
+
+`uuid` `status` `status_code` `error` `error_source`
+
+### Successful Payment
+
+> https://your-redirect-url.com?uuid=eb2de72be97c464a3c293a57fe7a8f64&status=1&status_code=ACCC
+
+### Rejected Payment
+
+> https://your-redirect-url.com?uuid=eb2de72be97c464a3c293a57fe7a8f64&status=0&status_code=RJCT
+
+### Pending Payment
+
+> https://your-redirect-url.com?uuid=eb2de72be97c464a3c293a57fe7a8f64&status=2&status_code=PDNG
+
+### Cancelled Payment
+
+> https://your-redirect-url.com?uuid=eb2de72be97c464a3c293a57fe7a8f64&error_source=USER&error=cancelled_by_user
+
+### Banking Error
+
+> https://your-redirect-url.com?uuid=eb2de72be97c464a3c293a57fe7a8f64&error_source=BANK&error=failed_at_bank
+
 ## Settlement
 
 In certain cases, it’s important to identify when payments have settled; the `settlement` variable provides this information.
